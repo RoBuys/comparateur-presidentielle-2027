@@ -1,0 +1,37 @@
+PROGRAMMES DES CANDIDATS À LA PRÉSIDENTIELLE 2027 — SWIPE YOUR PRESIDENT
+Relevé du 30 novembre 2026, fichiers produits le 3 décembre 2026.
+Site : https://swipeyourpresident.com/programmes
+
+Fichiers CSV en UTF-8, séparateur virgule. Un champ vide = sans objet ou inconnu.
+
+1. programmes-presidentielle-2027.csv
+   Une ligne par candidat suivi (non retiré), dans l'ordre des identifiants.
+   identifiant_candidat, candidat, parti
+   candidature          : déclarée ou pressentie
+   statut_programme     : programme (programme publié), premieres-propositions (premières propositions publiées),
+                          aucun (pas encore de programme)
+   titre_programme      : le titre officiel du document
+   publie_le            : le jour de sa publication, écrit dans une source (AAAA-MM-JJ)
+   adresse_programme    : l'adresse officielle du programme
+   format               : site, PDF, livre…
+   publication_annoncee : pour un candidat sans programme, la date (ou le mois, AAAA-MM) annoncée par sa campagne
+   source_url           : la source qui prouve la ligne (une phrase exacte de cette page a été contrôlée mot pour mot)
+   analyse_swipe_your_president : l'analyse du programme, résumé et thème par thème, quand elle existe
+   page_candidat        : la fiche du candidat (ses positions sourcées)
+   verifie_le           : le jour de la dernière vérification
+
+2. mesures-des-programmes-par-theme.csv
+   Une ligne par mesure d'un programme analysé.
+   identifiant_candidat, candidat, titre_programme, publie_le
+   etat_programme       : complet, ou en cours d'écriture (programme que la campagne écrit encore, publié au fil de la campagne)
+   version_du           : pour un programme en cours d'écriture, la date de la version d'où vient la mesure (AAAA-MM-JJ) : celle d'un document daté à part si elle en vient (livret présenté par la campagne), sinon celle des pages du site, écrite par la campagne
+   code_theme, theme    : le thème de l'analyse
+   numero               : l'ordre de la mesure dans le thème (de la plus structurante à la plus précise)
+   mesure, detail       : la mesure et ce qu'elle veut dire, en nos mots, sans jugement
+   nouvelle_mesure      : oui si elle a été vérifiée absente de l'édition précédente du programme
+   source_url           : le chapitre du programme d'où elle vient
+   page_analyse         : le thème sur la page d'analyse, avec la phrase exacte du programme
+
+CITER
+Swipe Your President, Test présidentielle 2027, « Programmes présidentielle 2027 : suivi des programmes des candidats », données au 30 novembre 2026, https://swipeyourpresident.com/programmes
+Licence Ouverte / Open Licence version 2.0.

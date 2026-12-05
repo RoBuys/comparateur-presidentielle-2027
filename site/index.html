@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programmes présidentielle 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+/* VOICE work: a comparison read like a newspaper graphics desk, sober and even-handed
+   IDEA the town-hall election boards: one numbered panel per candidate, side by side
+   PICTURE a full-width matrix of themes x candidates, discs sized by weight in each programme
+   COLOUR deep ballot blue band, white paper, signal red for the selection, candidate colours on marks only
+   TYPE Archivo condensed heavy for titles and names + Public Sans for text
+   LAYOUT title and figures across the blue band, matrix full width under it, board of columns below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1020);--ink:light-dark(#121726,#e9ecf5);--mute:light-dark(#5b6275,#9aa2b8);--line:light-dark(#e2e5ec,#252b40);--soft:light-dark(#f3f4f8,#151a2c);--band:light-dark(#14215e,#0a1442);--bandink:#f4f6ff;--red:light-dark(#d62b36,#ff5a63)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:80%;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:850}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800}
+h3{font-size:20px;font-weight:800}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink)}
+.lede{max-width:62ch;margin:12px 0 0;color:#c9d0f0;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:2px;margin-top:24px;border-top:3px solid #fff}
+.stat{padding:10px 12px 0 0}
+.stat b{display:block;font:800 clamp(28px,4vw,40px)/1 Archivo,sans-serif;font-stretch:75%}
+.stat span{font-size:14px;color:#c9d0f0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:26px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;color:#dfe4ff;border:1px solid #3b4a8f;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:#fff;color:var(--band);border-color:#fff}
+nav a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#q{font:16px "Public Sans",sans-serif;padding:11px 14px;border-radius:999px;border:1px solid #3b4a8f;background:#0e1846;color:#fff;width:min(340px,100%)}
+#q::placeholder{color:#9da8d8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.chips .lbl{font-size:14px;color:var(--mute);margin-right:4px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Public Sans",sans-serif;cursor:pointer}
+.chip i{width:22px;height:22px;border-radius:50%;background:var(--c);flex:none}
+.chip[aria-pressed=false]{opacity:.45}
+.chip[aria-pressed=false] i{background:transparent;border:2px solid var(--c)}
+.chip.all{padding-left:14px}
+section[hidden]{display:none}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{font:600 14px "Public Sans",sans-serif;border:0;background:none;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto;overflow-y:hidden}
+.mx{display:grid;align-items:center;min-width:560px}
+.mx .ch{font:800 16px Archivo,sans-serif;font-stretch:75%;text-align:center;padding:6px 2px 10px;border-bottom:2px solid var(--ink)}
+.mx .ch i{display:block;height:5px;border-radius:3px;background:var(--c);margin:6px auto 0;width:60%}
+.mx .rl{all:unset;cursor:pointer;padding:8px 10px 8px 0;font-weight:600;font-size:15px;line-height:1.25;border-bottom:1px solid var(--line);height:100%;display:flex;align-items:center}
+.mx .cell{all:unset;cursor:pointer;display:grid;place-items:center;height:100%;min-height:52px;border-bottom:1px solid var(--line)}
+.mx .on{background:color-mix(in srgb,var(--red) 9%,transparent)}
+.mx .rl.on{box-shadow:inset 4px 0 0 var(--red);padding-left:10px}
+.dot{width:var(--s);height:var(--s);border-radius:50%;background:var(--c);display:grid;place-items:center;font:700 13px "Public Sans",sans-serif;color:var(--fg);transition:transform .2s}
+.cell:hover .dot{transform:scale(1.12)}
+.dot.z{background:none;border:1px dashed var(--line)}
+.note{font-size:14px;color:var(--mute);margin:12px 0 0}
+.boardhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin:40px 0 14px}
+.arrows{display:flex;gap:6px}
+.arrows button,.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.board{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.col{flex:none;width:min(330px,84vw);scroll-snap-align:start;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.col>header{background:var(--c);color:var(--fg);padding:12px 14px}
+.col>header h3{font-size:24px}
+.col>header p{margin:2px 0 0;font-size:14px;opacity:.9}
+.col .bd{padding:4px 14px 14px}
+.st{font-size:13px;color:var(--mute);margin:14px 0 2px;font-weight:600}
+details.mc{border-bottom:1px solid var(--line)}
+details.mc summary{cursor:pointer;padding:9px 0;font-weight:600;line-height:1.35;list-style:none}
+details.mc summary::-webkit-details-marker{display:none}
+details.mc summary::before{content:"+";display:inline-block;width:1.1em;color:var(--red);font-weight:800}
+details.mc[open] summary::before{content:"–"}
+details.mc p{margin:0 0 8px 1.1em;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:2px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.new{background:var(--red);color:#fff}
+.empty{color:var(--mute);font-size:15px;padding:14px 0}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.fchips button{font:600 14px "Public Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 13px;border-radius:999px;min-height:38px;cursor:pointer}
+.fchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table.pos{border-collapse:collapse;width:100%;min-width:1180px;table-layout:fixed}
+.pos th,.pos td{border-bottom:1px solid var(--line);vertical-align:top;text-align:left;padding:8px 6px}
+.pos thead th{font:800 16px Archivo,sans-serif;font-stretch:75%;border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--bg)}
+.pos thead th i{display:block;height:5px;border-radius:3px;background:var(--c);margin-top:5px;width:50%}
+.pos tbody th{font-weight:700;font-size:15px;width:190px;line-height:1.25}
+.pos tbody th small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:3px}
+.pos thead th:first-child{width:190px}
+.pc{all:unset;cursor:pointer;display:block;font-size:14px;line-height:1.3;padding:8px 9px;border-radius:4px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg));width:100%;box-sizing:border-box}
+.pc:hover{background:color-mix(in srgb,var(--c) 20%,var(--bg))}
+.pc em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:4px}
+.nil{color:var(--mute);font-size:13px;padding:8px 2px;display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.card>header{background:var(--c);color:var(--fg);padding:14px}
+.card>header h3{font-size:26px}
+.card>header p{margin:3px 0 0;font-size:14px}
+.card .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card .pt{font-size:15px;margin:0}
+.pr{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px}
+.pr .tr{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.pr .tr i{display:block;height:100%;background:var(--c);border-radius:5px}
+.pr b{text-align:right;font-weight:600;white-space:nowrap}
+.card .go{margin-top:auto;align-self:start;font:700 14px "Public Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.tl{position:relative;height:180px;margin:24px 0 8px;border-bottom:2px solid var(--ink)}
+.tl .tk{position:absolute;bottom:-26px;font-size:13px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.tl .tk::before{content:"";position:absolute;left:50%;top:-8px;height:8px;border-left:1px solid var(--ink)}
+.tl .ev{position:absolute;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700;white-space:nowrap}
+.tl .ev i{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid var(--bg);margin-top:4px;margin-bottom:-8px}
+.tl .ev span{border-left:1px solid var(--line);padding-left:4px}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px;margin-top:48px}
+.status h3{border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:6px}
+.status ul{list-style:none;margin:0;padding:0}
+.status li{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}
+.status li small{display:block;color:var(--mute);font-size:13px}
+.res{columns:2 340px;column-gap:28px}
+.res .r{break-inside:avoid;border-bottom:1px solid var(--line);padding:10px 0}
+.res .who{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.res .who i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+mark{background:color-mix(in srgb,var(--red) 25%,transparent);color:inherit;border-radius:2px}
+dialog{border:0;border-radius:8px;padding:0;width:min(640px,94vw);max-height:86vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0a102acc}
+dialog .dh{background:var(--c);color:var(--fg);padding:16px 18px;display:flex;justify-content:space-between;gap:12px;align-items:start}
+dialog .dh p{margin:4px 0 0;font-size:14px}
+dialog .x{flex:none;background:transparent;color:inherit;border-color:currentColor}
+dialog .db{padding:6px 18px 18px;overflow:auto}
+footer{background:var(--band);color:#c9d0f0;font-size:14px}
+footer p{max-width:80ch;margin:0 0 10px}
+#load{padding:60px 0;color:var(--mute)}
+@media(max-width:700px){
+.mx{min-width:0}
+.mx .ch{writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;padding:6px 0;margin:0 auto;border:0}
+.mx .cell{min-height:40px}
+.mx .ch i{display:none}
+.mx .rl{font-size:13px}
+}
+@media(max-width:1180px){
+table.pos,.pos tbody{display:block;min-width:0}
+.pos thead{display:none}
+.pos tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:8px;padding:14px 0 18px;border-bottom:2px solid var(--ink)}
+.pos tbody th{grid-column:1/-1;width:auto;border:0;font-size:18px;padding:0}
+.pos td{display:flex;flex-direction:column;gap:4px;border:0;padding:0}
+.pos td::before{content:attr(data-l);font-weight:700;font-size:13px}
+.pos td .pc{flex:1}
+.pos td:has(.nil){display:none}
+}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<h1>Présidentielle 2027 : les programmes face à face</h1>
+<p class="lede">Neuf programmes analysés mesure par mesure, rangés dans treize thèmes communs. Comparez qui propose quoi, où chacun met le poids, et comment les candidats se positionnent sur les grandes questions.</p>
+<div class="stats" id="stats"></div>
+<div class="bar">
+<nav aria-label="Vues"><a href="#themes">Par thème</a><a href="#positions">Positions clés</a><a href="#candidats">Candidats</a></nav>
+<input id="q" type="search" placeholder="Rechercher une mesure : SMIC, nucléaire, RIC…" aria-label="Rechercher une mesure" autocomplete="off">
+</div>
+</div>
+</header>
+<div class="band chips wrap" id="chips" aria-label="Candidats affichés"></div>
+<main class="band wrap">
+<p id="load">Chargement des 1 771 mesures…</p>
+<section id="v-themes" hidden>
+<div class="head"><div><h2 id="mxTitle">Qui parle de quoi</h2><p>Chaque disque montre le poids d'un thème dans un programme. Cliquez sur une ligne pour comparer les mesures côte à côte.</p></div>
+<div class="seg" role="group" aria-label="Mesure"><button id="mN" aria-pressed="true">Nombre de mesures</button><button id="mP" aria-pressed="false">Part du programme</button></div></div>
+<div class="scroll"><div class="mx" id="mx"></div></div>
+<p class="note">Les analyses retiennent une quinzaine de mesures par chapitre de programme : un disque plus grand signale un thème découpé en plusieurs chapitres, donc davantage développé.</p>
+<div class="boardhead"><div><h2 id="bTitle"></h2><p class="note" id="bSub"></p></div><div class="arrows"><button id="prev" aria-label="Colonne précédente">‹</button><button id="next" aria-label="Colonne suivante">›</button></div></div>
+<div class="board" id="board" tabindex="0" aria-label="Mesures par candidat"></div>
+</section>
+<section id="v-positions" hidden>
+<div class="head"><div><h2>Où se placent-ils sur les grandes questions ?</h2><p>Pour 24 questions qui structurent le débat, la mesure de chaque candidat qui en parle. Cliquez sur une case pour lire le détail et la source.</p></div></div>
+<div class="fchips" id="pf"></div>
+<div class="scroll"><table class="pos" id="pos"></table></div>
+<p class="note">Une case vide signifie qu'aucune mesure du programme analysé ne mentionne le sujet, pas forcément que le candidat n'a pas d'avis.</p>
+</section>
+<section id="v-candidats" hidden>
+<div class="head"><div><h2>Le profil de chaque programme</h2><p>La part de chaque thème dans l'ensemble des mesures analysées du candidat.</p></div></div>
+<div class="cards" id="cards"></div>
+<h2 style="margin-top:56px">Qui a publié son programme, et quand</h2>
+<p class="note">Programmes datés par une source, de l'été à fin novembre 2026.</p>
+<div class="tl" id="tl"></div>
+<div class="status" id="status"></div>
+</section>
+<section id="v-recherche" hidden>
+<div class="head"><div><h2 id="rTitle"></h2><p>Dans les programmes des candidats sélectionnés.</p></div></div>
+<div class="res" id="res"></div>
+</section>
+</main>
+<footer class="band"><div class="wrap">
+<p>Données : « Programmes présidentielle 2027 », Swipe Your President, relevé du 30 novembre 2026, publié sur <a href="https://www.data.gouv.fr/datasets/programmes-presidentielle-2027-qui-a-publie-son-programme-quand-et-les-mesures-par-theme-swipe-your-president">data.gouv.fr</a> sous Licence Ouverte 2.0. Chaque mesure renvoie au chapitre du programme d'où elle vient.</p>
+<p>Le regroupement en treize thèmes communs et le repérage des positions clés par mots-clés ont été faits pour ce comparateur : ils peuvent comporter des erreurs de classement. Les candidats sont classés par ordre alphabétique.</p>
+</div></footer>
+<dialog id="dlg"><div class="dh"><div><h3 id="dT"></h3><p id="dS"></p></div><button class="x" id="dX" aria-label="Fermer">×</button></div><div class="db" id="dB"></div></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https:\/\//.test(u||'')?esc(u):'';
+const SHORT={economie:'Économie',travail:'Travail',sante:'Santé',education:'Éducation',famille:'Familles',logement:'Logement',ecologie:'Écologie',agriculture:'Agriculture',securite:'Sécurité',immigration:'Immigration',institutions:'Institutions',international:'International',numerique:'Numérique'};
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const fdate=s=>{if(!s)return'';const p=s.split('-').map(Number);return p.length===3?`${p[2]} ${MOIS[p[1]-1]} ${p[0]}`:`${MOIS[p[1]-1]} ${p[0]}`};
+const fg=hex=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(.299*r+.587*g+.114*b)>160?'#121726':'#ffffff'};
+const store={get(k,d){try{const v=localStorage.getItem('p27-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('p27-'+k,JSON.stringify(v))}catch(e){}}};
+const norm=s=>[...String(s)].map(ch=>(ch.normalize('NFD').replace(/\p{Diacritic}/gu,'')[0]||ch).toLowerCase()).join('');
+let D,C={},order=[],sel,theme=store.get('theme','economie'),mode=store.get('mode','n'),pfilter='all',view='themes',counts={},totals={};
+
+function cvars(c){return `--c:${c.color};--fg:${fg(c.color)}`}
+function badges(m){return (m.new?'<span class="tag new">nouvelle</span>':'')+(m.w?'<span class="tag">en cours d\'écriture</span>':'')}
+function mcard(m,hl){
+  const t=hl?hl(m.m):esc(m.m),d=hl?hl(m.d):esc(m.d);
+  const ver=m.w&&m.v?`<span>version du ${fdate(m.v)}</span>`:'';
+  return `<details class="mc"${hl?' open':''}><summary>${t}${badges(m)}</summary><p>${d}</p><p class="links">${url(m.s)?`<a href="${url(m.s)}">Source du programme</a>`:''}${url(m.a)?`<a href="${url(m.a)}">Analyse avec citation</a>`:''}${ver}</p></details>`;
+}
+function visible(){return order.filter(id=>sel.has(id))}
+
+function renderChips(){
+  $('#chips').innerHTML='<span class="lbl">Candidats affichés</span>'+order.map(id=>{const c=C[id];return `<button class="chip" data-c="${esc(id)}" aria-pressed="${sel.has(id)}" style="${cvars(c)}"><i></i>${esc(c.name)}</button>`}).join('')+`<button class="chip all" id="all">${sel.size===order.length?'Un seul à la fois':'Tous'}</button>`;
+}
+function renderStats(){
+  const k=s=>D.candidates.filter(c=>c.status===s).length;
+  const st=[[D.candidates.length,'candidats suivis'],[k('programme'),'programmes publiés'],[k('premieres-propositions'),'premières propositions'],[k('aucun'),'sans programme'],[D.measures.length.toLocaleString('fr-FR'),'mesures analysées']];
+  $('#stats').innerHTML=st.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+}
+function renderMatrix(){
+  const cs=visible();let max=0;
+  const val=(c,t)=>mode==='n'?counts[c][t]:counts[c][t]/totals[c];
+  for(const c of cs)for(const t of D.themes)max=Math.max(max,val(c,t.id));
+  const wide=innerWidth>700,big=wide?46:25;
+  let h=`<div></div>`+cs.map(id=>`<div class="ch" style="${cvars(C[id])}">${esc(C[id].short)}<i></i></div>`).join('');
+  for(const t of D.themes){
+    const on=t.id===theme?' on':'';
+    h+=`<button class="rl${on}" data-t="${t.id}">${esc(wide?t.label:SHORT[t.id])}</button>`;
+    h+=cs.map(id=>{const n=counts[id][t.id],v=val(id,t.id),s=n?Math.max(10,Math.round(big*Math.sqrt(v/max))):14;
+      const lab=mode==='n'?n:Math.round(v*100)+'%';
+      return `<button class="cell${on}" data-t="${t.id}" data-c="${esc(id)}" aria-label="${esc(C[id].name)}, ${esc(t.label)} : ${n} mesures"><span class="dot${n?'':' z'}" style="--s:${s}px;${cvars(C[id])}">${n&&s>=26?lab:''}</span></button>`}).join('');
+  }
+  const mx=$('#mx');mx.style.gridTemplateColumns=`minmax(${wide?'13em':'6.2em'},1.6fr) repeat(${cs.length},minmax(${wide?32:25}px,1fr))`;mx.innerHTML=h;
+  const top=[...D.themes].sort((a,b)=>tc(b.id)-tc(a.id))[0];
+  $('#mxTitle').textContent=`${top.label} : le thème le plus développé (${tc(top.id)} mesures)`;
+  $('#mN').setAttribute('aria-pressed',mode==='n');$('#mP').setAttribute('aria-pressed',mode==='p');
+}
+function tc(t){return visible().reduce((s,c)=>s+counts[c][t],0)}
+function renderBoard(){
+  const t=D.themes.find(x=>x.id===theme),cs=visible();
+  $('#bTitle').textContent=t.label;
+  $('#bSub').textContent=`${tc(theme)} mesures chez ${cs.length} candidat${cs.length>1?'s':''}. Ouvrez une mesure pour lire ce qu'elle veut dire et sa source.`;
+  $('#board').innerHTML=cs.map(id=>{
+    const c=C[id],ms=D.measures.filter(m=>m.c===id&&m.t===theme);let last='',body='';
+    for(const m of ms){if(m.st!==last){body+=`<p class="st">${esc(m.st)}</p>`;last=m.st}body+=mcard(m)}
+    return `<article class="col" data-c="${esc(id)}" style="${cvars(c)}"><header><h3>${esc(c.name)}</h3><p>${esc(c.party)}, ${ms.length} mesure${ms.length>1?'s':''}</p></header><div class="bd">${body||'<p class="empty">Aucune mesure sur ce thème dans le programme analysé.</p>'}</div></article>`;
+  }).join('');
+}
+function renderPositions(){
+  const cs=visible(),used=[...new Set(D.debates.map(d=>d.t))];
+  $('#pf').innerHTML=`<button data-f="all" aria-pressed="${pfilter==='all'}">Toutes les questions</button>`+used.map(t=>`<button data-f="${t}" aria-pressed="${pfilter===t}">${SHORT[t]}</button>`).join('');
+  const ds=D.debates.filter(d=>pfilter==='all'||d.t===pfilter);
+  let h=`<thead><tr><th>Question</th>${cs.map(id=>`<th style="${cvars(C[id])}">${esc(C[id].short)}<i></i></th>`).join('')}</tr></thead><tbody>`;
+  for(const d of ds){
+    h+=`<tr><th>${esc(d.label)}<small>${SHORT[d.t]}</small></th>`+cs.map(id=>{const ids=d.cells[id]||[];
+      if(!ids.length)return `<td data-l="${esc(C[id].short)}"><span class="nil">—</span></td>`;
+      const m=D.measures[ids[0]];
+      return `<td data-l="${esc(C[id].short)}"><button class="pc" data-d="${d.id}" data-c="${esc(id)}" style="${cvars(C[id])}">${esc(m.m)}${ids.length>1?`<em>+ ${ids.length-1} autre${ids.length>2?'s':''}</em>`:''}</button></td>`}).join('')+'</tr>';
+  }
+  $('#pos').innerHTML=h+'</tbody>';
+}
+function openDebate(did,cid){
+  const d=D.debates.find(x=>x.id===did),c=C[cid],ids=d.cells[cid]||[];
+  const dl=$('#dlg');dl.style.cssText=cvars(c);
+  $('#dT').textContent=`${c.name} : ${d.label}`;$('#dS').textContent=`${ids.length} mesure${ids.length>1?'s':''} du programme sur ce sujet`;
+  $('#dB').innerHTML=ids.map(i=>mcard(D.measures[i]).replace('<details class="mc"','<details class="mc" open')).join('');
+  dl.showModal();
+}
+function renderCandidates(){
+  $('#cards').innerHTML=visible().map(id=>{const c=C[id];
+    const rows=[...D.themes].sort((a,b)=>counts[id][b.id]-counts[id][a.id]);const mx=counts[id][rows[0].id]/totals[id];
+    return `<article class="card" style="${cvars(c)}"><header><h3>${esc(c.name)}</h3><p>${esc(c.party)}</p></header><div class="bd"><p class="pt">${url(c.url)?`<a href="${url(c.url)}">${esc(c.title)}</a>`:esc(c.title)}</p><p class="note" style="margin:0">${c.status==='programme'?'Programme publié':'Premières propositions'}${c.date?', le '+fdate(c.date):''}. ${totals[id]} mesures analysées${c.state&&c.state!=='complet'?', programme en cours d\'écriture':''}.</p>
+    ${rows.map(t=>{const p=counts[id][t.id]/totals[id];return `<div class="pr"><span>${SHORT[t.id]}</span><span class="tr"><i style="width:${(p/mx*100).toFixed(1)}%"></i></span><b>${Math.round(p*100)} %</b></div>`}).join('')}
+    <button class="go" data-c="${esc(id)}">Voir ses mesures, thème par thème</button></div></article>`}).join('');
+  const dated=D.candidates.filter(c=>c.date),t0=Date.UTC(2026,5,15),t1=Date.UTC(2026,11,5),x=s=>{const p=s.split('-').map(Number);return(Date.UTC(p[0],p[1]-1,p[2])-t0)/(t1-t0)*100};
+  dated.sort((a,b)=>a.date<b.date?-1:1);
+  let h='';for(let m=6;m<=11;m++)h+=`<span class="tk" style="left:${x(`2026-${String(m+1).padStart(2,'0')}-01`)}%">${MOIS[m]}</span>`;
+  h+=dated.map((c,i)=>`<span class="ev" style="left:${x(c.date)}%;height:${24+i*24}px;${cvars({color:c.color||'#888'})}"><span>${esc(c.short)}</span><i title="${esc(c.name)}, ${fdate(c.date)}"></i></span>`).join('');
+  $('#tl').innerHTML=h;
+  const grp=[['programme','Programme publié'],['premieres-propositions','Premières propositions'],['aucun','Pas encore de programme']];
+  $('#status').innerHTML=grp.map(([s,l])=>{const cs=D.candidates.filter(c=>c.status===s);
+    return `<div><h3>${l} (${cs.length})</h3><ul>${cs.map(c=>`<li><b>${esc(c.name)}</b>, ${esc(c.party)}${c.cand==='pressentie'?' (candidature pressentie)':''}<small>${c.title?(url(c.url)?`<a href="${url(c.url)}">${esc(c.title)}</a>`:esc(c.title)):(c.announced?'Publication annoncée : '+fdate(c.announced):'Aucune date annoncée')}${c.date?', '+fdate(c.date):''}${c.analysed?'':c.title?' (pas encore analysé)':''}</small></li>`).join('')}</ul></div>`}).join('');
+}
+function renderSearch(q){
+  const nq=norm(q.trim());const hits=D.measures.filter(m=>sel.has(m.c)&&(m._n||(m._n=norm(m.m+' \u0001 '+m.d))).includes(nq));
+  $('#rTitle').textContent=`${hits.length} mesure${hits.length>1?'s':''} pour « ${q.trim()} »`;
+  const hl=s=>{const n=norm(s);let out='',i=0,j;while((j=n.indexOf(nq,i))>=0){out+=esc(s.slice(i,j))+'<mark>'+esc(s.slice(j,j+nq.length))+'</mark>';i=j+nq.length}return out+esc(s.slice(i))};
+  $('#res').innerHTML=hits.slice(0,200).map(m=>`<div class="r" style="${cvars(C[m.c])}"><div class="who"><i></i>${esc(C[m.c].name)}<span class="tag">${SHORT[m.t]}</span></div>${mcard(m,hl)}</div>`).join('')||'<p class="empty">Aucune mesure ne contient ce mot. Essayez un terme plus court.</p>';
+}
+function show(v){
+  view=v;for(const s of ['themes','positions','candidats','recherche'])$('#v-'+s).hidden=s!==v;
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  render();
+}
+function render(){
+  renderChips();
+  if(view==='themes'){renderMatrix();renderBoard()}
+  else if(view==='positions')renderPositions();
+  else if(view==='candidats')renderCandidates();
+  else renderSearch($('#q').value);
+}
+function route(){const h=location.hash.slice(1);$('#q').value='';show(['themes','positions','candidats'].includes(h)?h:'themes')}
+function saveSel(){store.set('sel',[...sel])}
+
+async function boot(){
+  const r=await fetch('data.json');let txt;
+  if(r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#load').textContent=`Chargement des mesures… ${Math.round(got/1024)} Ko reçus`}
+    txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer())}else txt=await r.text();
+  D=JSON.parse(txt);
+  for(const c of D.candidates)C[c.id]=c;
+  order=D.order.slice().sort((a,b)=>C[a].short.localeCompare(C[b].short,'fr'));
+  for(const id of order){counts[id]={};for(const t of D.themes)counts[id][t.id]=0;totals[id]=0}
+  for(const m of D.measures){counts[m.c][m.t]++;totals[m.c]++}
+  const saved=store.get('sel',null);sel=new Set((saved||order).filter(id=>order.includes(id)));if(!sel.size)sel=new Set(order);
+  if(!D.themes.some(t=>t.id===theme))theme='economie';
+  $('#load').remove();renderStats();route();
+}
+
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='all'){sel=sel.size===order.length?new Set([order[0]]):new Set(order)}
+  else{const id=b.dataset.c;if(sel.has(id)){if(sel.size>1)sel.delete(id)}else sel.add(id)}
+  saveSel();render()});
+$('#mx').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;theme=b.dataset.t;store.set('theme',theme);renderMatrix();renderBoard();
+  const col=b.dataset.c&&$(`.col[data-c="${CSS.escape(b.dataset.c)}"]`);$('#board').scrollIntoView({behavior:'smooth',block:'start'});
+  if(col)$('#board').scrollTo({left:col.offsetLeft-$('#board').offsetLeft,behavior:'smooth'})});
+$('#mN').onclick=()=>{mode='n';store.set('mode',mode);renderMatrix()};
+$('#mP').onclick=()=>{mode='p';store.set('mode',mode);renderMatrix()};
+const step=d=>{const b=$('#board'),w=b.querySelector('.col')?.offsetWidth||300;b.scrollBy({left:d*(w+14),behavior:'smooth'})};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#board').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}});
+$('#pf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pfilter=b.dataset.f;renderPositions()});
+$('#pos').addEventListener('click',e=>{const b=e.target.closest('.pc');if(b)openDebate(b.dataset.d,b.dataset.c)});
+$('#dX').onclick=()=>$('#dlg').close();
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').close()});
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('.go');if(!b)return;sel=new Set([b.dataset.c]);saveSel();location.hash='themes';if(view==='themes')render()});
+let qt,prev='themes';
+$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{const q=e.target.value.trim();
+  if(q.length>=2){if(view!=='recherche')prev=view;show('recherche')}else if(view==='recherche')show(prev)},160)});
+addEventListener('hashchange',()=>{if(D)route()});
+let rw=innerWidth;const ro=new ResizeObserver(()=>{if(D&&view==='themes'&&(innerWidth>700)!==(rw>700)){rw=innerWidth;renderMatrix()}});ro.observe(document.body);
+boot().catch(err=>{$('#load').textContent='Les données n\'ont pas pu être chargées. Rechargez la page.';console.error(err)});
+}
+</script>
+</body>
+</html>
