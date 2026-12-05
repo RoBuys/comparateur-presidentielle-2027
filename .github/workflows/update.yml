@@ -1,15 +1,20 @@
 name: Mettre à jour les programmes
 
 # Chaque lundi à 6 h (heure de Paris en hiver) : télécharge le dernier relevé
-# publié sur data.gouv.fr, régénère site/data.json et publie s'il a changé.
+# publié sur data.gouv.fr, régénère site/data.json et, s'il a changé, fait un
+# commit sur main. Vercel redéploie le site à chaque commit sur main.
 on:
   schedule:
     - cron: "0 5 * * 1"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Redéployer sur Vercel même si les données n'ont pas changé"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: update-data
@@ -35,26 +40,20 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publier si les données ont changé
-        id: commit
+        env:
+          FORCE: ${{ inputs.force }}
         run: |
           rm -f build.log
-          if git diff --quiet -- data site; then
-            echo "Aucun changement dans les données." >> "$GITHUB_STEP_SUMMARY"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data site
-          git commit -m "Mise à jour hebdomadaire des programmes ($(date -u +%Y-%m-%d))"
+          if ! git diff --quiet -- data site; then
+            git add data site
+            git commit -m "Mise à jour hebdomadaire des programmes ($(date -u +%Y-%m-%d))"
+          elif [ "$FORCE" = "true" ]; then
+            git commit --allow-empty -m "Redéploiement forcé ($(date -u +%Y-%m-%d))"
+          else
+            echo "Aucun changement dans les données : rien à publier." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           git push
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-
-      # Un push fait avec GITHUB_TOKEN ne déclenche pas les autres workflows :
-      # on lance donc la publication GitHub Pages explicitement. Vercel, lui,
-      # redéploie de lui-même à chaque push.
-      - name: Republier GitHub Pages
-        if: steps.commit.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref main
+          echo "Commit $(git rev-parse --short HEAD) poussé : Vercel redéploie le site." >> "$GITHUB_STEP_SUMMARY"
