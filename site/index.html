@@ -115,7 +115,7 @@ table.pos{border-collapse:collapse;width:100%;min-width:1180px;table-layout:fixe
 .tl .tk::before{content:"";position:absolute;left:50%;top:-8px;height:8px;border-left:1px solid var(--ink)}
 .tl .ev{position:absolute;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700;white-space:nowrap}
 .tl .ev i{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid var(--bg);margin-top:4px;margin-bottom:-8px}
-.tl .ev span{border-left:1px solid var(--line);padding-left:4px}
+.tl .ev span{border-left:1px solid var(--line);padding:0 4px;background:var(--bg);position:relative;z-index:1}
 .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px;margin-top:48px}
 .status h3{border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:6px}
 .status ul{list-style:none;margin:0;padding:0}
@@ -169,7 +169,7 @@ if (/\.vercel\.app$/.test(location.hostname)) {
 <header class="band top">
 <div class="wrap">
 <h1>Présidentielle 2027 : les programmes face à face</h1>
-<p class="lede">Huit programmes analysés mesure par mesure, rangés dans treize thèmes communs. Comparez qui propose quoi, où chacun met le poids, et comment les candidats se positionnent sur les grandes questions.</p>
+<p class="lede"><span id="nprog">Huit</span> programmes analysés mesure par mesure, rangés dans treize thèmes communs. Comparez qui propose quoi, où chacun met le poids, et comment les candidats se positionnent sur les grandes questions.</p>
 <div class="stats" id="stats"></div>
 <div class="bar">
 <nav aria-label="Vues"><a href="#themes">Par thème</a><a href="#positions">Positions clés</a><a href="#candidats">Candidats</a></nav>
@@ -198,7 +198,7 @@ if (/\.vercel\.app$/.test(location.hostname)) {
 <div class="head"><div><h2>Le profil de chaque programme</h2><p>La part de chaque thème dans l'ensemble des mesures analysées du candidat.</p></div></div>
 <div class="cards" id="cards"></div>
 <h2 style="margin-top:56px">Qui a publié son programme, et quand</h2>
-<p class="note">Programmes datés par une source, de l'été à fin novembre 2026.</p>
+<p class="note">Programmes dont la date de publication est attestée par une source.</p>
 <div class="tl" id="tl"></div>
 <div class="status" id="status"></div>
 </section>
@@ -208,7 +208,7 @@ if (/\.vercel\.app$/.test(location.hostname)) {
 </section>
 </main>
 <footer class="band"><div class="wrap">
-<p>Données : « Programmes présidentielle 2027 », Swipe Your President, relevé du 30 novembre 2026, publié sur <a href="https://www.data.gouv.fr/datasets/programmes-presidentielle-2027-qui-a-publie-son-programme-quand-et-les-mesures-par-theme-swipe-your-president">data.gouv.fr</a> sous Licence Ouverte 2.0. Chaque mesure renvoie au chapitre du programme d'où elle vient.</p>
+<p>Données : « Programmes présidentielle 2027 », Swipe Your President, données vérifiées au <span id="asof">3 déc. 2026</span> et mises à jour chaque semaine, publiées sur <a href="https://www.data.gouv.fr/datasets/programmes-presidentielle-2027-qui-a-publie-son-programme-quand-et-les-mesures-par-theme-swipe-your-president">data.gouv.fr</a> sous Licence Ouverte 2.0. Chaque mesure renvoie au chapitre du programme d'où elle vient.</p>
 <p>Le regroupement en treize thèmes communs et le repérage des positions clés par mots-clés ont été faits pour ce comparateur : ils peuvent comporter des erreurs de classement. Les candidats sont classés par ordre alphabétique. Le programme de Clara Egger, analysé dans les données, n'est pas inclus dans cette comparaison.</p>
 </div></footer>
 <dialog id="dlg"><div class="dh"><div><h3 id="dT"></h3><p id="dS"></p></div><button class="x" id="dX" aria-label="Fermer">×</button></div><div class="db" id="dB"></div></dialog>
@@ -238,6 +238,8 @@ function renderChips(){
   $('#chips').innerHTML='<span class="lbl">Candidats affichés</span>'+order.map(id=>{const c=C[id];return `<button class="chip" data-c="${esc(id)}" aria-pressed="${sel.has(id)}" style="${cvars(c)}"><i></i>${esc(c.name)}</button>`}).join('')+`<button class="chip all" id="all">${sel.size===order.length?'Un seul à la fois':'Tous'}</button>`;
 }
 function renderStats(){
+  const W=['Aucun','Un','Deux','Trois','Quatre','Cinq','Six','Sept','Huit','Neuf','Dix','Onze','Douze','Treize','Quatorze','Quinze'];
+  $('#nprog').textContent=W[order.length]||order.length;if(D.asof)$('#asof').textContent=fdate(D.asof);
   const k=s=>D.candidates.filter(c=>c.status===s).length;
   const st=[[D.candidates.length,'candidats suivis'],[k('programme'),'programmes publiés'],[k('premieres-propositions'),'premières propositions'],[k('aucun'),'sans programme'],[D.measures.length.toLocaleString('fr-FR'),'mesures analysées']];
   $('#stats').innerHTML=st.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
@@ -297,10 +299,11 @@ function renderCandidates(){
     return `<article class="card" style="${cvars(c)}"><header><h3>${esc(c.name)}</h3><p>${esc(c.party)}</p></header><div class="bd"><p class="pt">${url(c.url)?`<a href="${url(c.url)}">${esc(c.title)}</a>`:esc(c.title)}</p><p class="note" style="margin:0">${c.status==='programme'?'Programme publié':'Premières propositions'}${c.date?', le '+fdate(c.date):''}. ${totals[id]} mesures analysées${c.state&&c.state!=='complet'?', programme en cours d\'écriture':''}.</p>
     ${rows.map(t=>{const p=counts[id][t.id]/totals[id];return `<div class="pr"><span>${SHORT[t.id]}</span><span class="tr"><i style="width:${(p/mx*100).toFixed(1)}%"></i></span><b>${Math.round(p*100)} %</b></div>`}).join('')}
     <button class="go" data-c="${esc(id)}">Voir ses mesures, thème par thème</button></div></article>`}).join('');
-  const dated=D.candidates.filter(c=>c.date),t0=Date.UTC(2026,5,15),t1=Date.UTC(2026,11,5),x=s=>{const p=s.split('-').map(Number);return(Date.UTC(p[0],p[1]-1,p[2])-t0)/(t1-t0)*100};
+  const ms=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2]||1)};
+  const dated=D.candidates.filter(c=>c.date),ds=dated.map(c=>ms(c.date)).concat(D.asof?[ms(D.asof)]:[]),day=864e5,t0=Math.min(...ds)-20*day,t1=Math.max(...ds)+10*day,x=s=>(ms(s)-t0)/(t1-t0)*100;
   dated.sort((a,b)=>a.date<b.date?-1:1);
-  let h='';for(let m=6;m<=11;m++)h+=`<span class="tk" style="left:${x(`2026-${String(m+1).padStart(2,'0')}-01`)}%">${MOIS[m]}</span>`;
-  h+=dated.map((c,i)=>`<span class="ev" style="left:${x(c.date)}%;height:${24+i*24}px;${cvars({color:c.color||'#888'})}"><span>${esc(c.short)}</span><i title="${esc(c.name)}, ${fdate(c.date)}"></i></span>`).join('');
+  let h='';const st=new Date(t0);for(let y=st.getUTCFullYear(),m=st.getUTCMonth()+1;Date.UTC(y,m,1)<=t1;m++){if(m>11){m=0;y++}h+=`<span class="tk" style="left:${x(`${y}-${String(m+1).padStart(2,'0')}-01`)}%">${MOIS[m]}${m===0?' '+y:''}</span>`}
+  h+=dated.map((c,i)=>`<span class="ev" style="left:${x(c.date)}%;height:${24+(i%6)*24}px;${cvars({color:c.color||'#888'})}"><span>${esc(c.short)}</span><i title="${esc(c.name)}, ${fdate(c.date)}"></i></span>`).join('');
   $('#tl').innerHTML=h;
   const grp=[['programme','Programme publié'],['premieres-propositions','Premières propositions'],['aucun','Pas encore de programme']];
   $('#status').innerHTML=grp.map(([s,l])=>{const cs=D.candidates.filter(c=>c.status===s);

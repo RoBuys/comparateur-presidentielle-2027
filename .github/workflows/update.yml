@@ -1,0 +1,60 @@
+name: Mettre à jour les programmes
+
+# Chaque lundi à 6 h (heure de Paris en hiver) : télécharge le dernier relevé
+# publié sur data.gouv.fr, régénère site/data.json et publie s'il a changé.
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Télécharger les données
+        run: python3 -I build/fetch.py data
+
+      - name: Préparer les données du site
+        shell: bash  # bash -eo pipefail : un échec du script arrête tout malgré le tee
+        run: |
+          python3 -I build/build.py data site/data.json | tee build.log
+          {
+            echo "## Mise à jour des programmes"
+            head -1 build.log
+            grep '^ATTENTION' build.log | sed 's/^/- /' || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier si les données ont changé
+        id: commit
+        run: |
+          rm -f build.log
+          if git diff --quiet -- data site; then
+            echo "Aucun changement dans les données." >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data site
+          git commit -m "Mise à jour hebdomadaire des programmes ($(date -u +%Y-%m-%d))"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Un push fait avec GITHUB_TOKEN ne déclenche pas les autres workflows :
+      # on lance donc la publication GitHub Pages explicitement. Vercel, lui,
+      # redéploie de lui-même à chaque push.
+      - name: Republier GitHub Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

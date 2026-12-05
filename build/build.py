@@ -61,8 +61,18 @@ CODE_MAP = {
     "ia-numerique": ["numerique"], "sciences-numerique-culture": ["numerique", "education"],
 }
 
-def classify(code, text):
-    opts = CODE_MAP[code]
+WARNINGS = []
+
+def classify(code, label, text):
+    opts = CODE_MAP.get(code)
+    if opts is None:
+        # Theme code not seen yet: pick the canonical theme whose keywords best match the
+        # theme's label, then the measure itself. Reported so CODE_MAP can be completed.
+        opts = TID
+        text = (label + " ") * 3 + text
+        msg = f"Nouveau code de thème « {code} » ({label}) : classé par mots-clés, à ajouter dans CODE_MAP"
+        if msg not in WARNINGS:
+            WARNINGS.append(msg)
     if len(opts) == 1:
         return opts[0]
     scores = [(len(TRX[o].findall(text)), -i, o) for i, o in enumerate(opts)]
@@ -108,18 +118,39 @@ CAND = {
     "juan-branco": ("Branco", "#6b4f3a"),
 }
 
+# Colours for candidates whose programme gets analysed later on.
+SPARE = ["#8e5bd3", "#b8336a", "#4a7c59", "#7a6c5d", "#c49a00", "#3d5a80", "#d1495b", "#2a9d8f"]
+
 # Candidates left out of the comparison (still listed in the publication tracker).
 EXCLUDED = {"clara-egger"}
-mes = [m for m in mes if m["identifiant_candidat"] not in EXCLUDED]
+
+# Guard against a changed or truncated file before anything is published.
+NEED_M = {"identifiant_candidat", "candidat", "etat_programme", "version_du", "code_theme", "theme",
+          "numero", "mesure", "detail", "nouvelle_mesure", "source_url", "page_analyse"}
+NEED_S = {"identifiant_candidat", "candidat", "parti", "candidature", "statut_programme", "titre_programme",
+          "publie_le", "adresse_programme", "format", "publication_annoncee", "source_url", "verifie_le"}
+for name, rows, need in (("mesures.csv", mes, NEED_M), ("suivi.csv", suivi, NEED_S)):
+    if not rows or not need <= set(rows[0]):
+        sys.exit(f"{name} : colonnes manquantes {sorted(need - set(rows[0] if rows else []))}")
+if len(mes) < 500 or len(suivi) < 10:
+    sys.exit(f"Données trop courtes ({len(mes)} mesures, {len(suivi)} candidats) : rien n'est publié")
+known = {s["identifiant_candidat"] for s in suivi}
+mes = [m for m in mes if m["identifiant_candidat"] not in EXCLUDED and m["identifiant_candidat"] in known]
+analysed = list(dict.fromkeys(m["identifiant_candidat"] for m in mes))
+for cid in analysed:
+    if cid not in CAND:
+        name = next(s["candidat"] for s in suivi if s["identifiant_candidat"] == cid)
+        CAND[cid] = (" ".join(name.split()[1:]) or name, SPARE[sum(c not in CAND for c in analysed[:analysed.index(cid)]) % len(SPARE)])
+        WARNINGS.append(f"Nouveau candidat analysé : {name} (couleur provisoire {CAND[cid][1]})")
 
 theme_counter = collections.Counter()
 measures = []
 for i, m in enumerate(mes):
     text = m["mesure"] + " " + m["detail"]
-    t = classify(m["code_theme"], text)
+    t = classify(m["code_theme"], m["theme"], text)
     theme_counter[t] += 1
     measures.append({
-        "c": m["identifiant_candidat"], "t": t, "st": m["theme"], "n": int(m["numero"]),
+        "c": m["identifiant_candidat"], "t": t, "st": m["theme"], "n": int(m["numero"] or 0),
         "m": m["mesure"], "d": m["detail"], "new": m["nouvelle_mesure"] == "oui",
         "w": m["etat_programme"] != "complet", "v": m["version_du"],
         "s": m["source_url"], "a": m["page_analyse"],
@@ -160,10 +191,14 @@ for s in suivi:
 
 json.dump({
     "themes": [{"id": t[0], "label": t[1]} for t in THEMES],
-    "order": list(CAND.keys()),
+    "order": analysed,
+    "asof": max(s["verifie_le"] for s in suivi if s["verifie_le"]),
     "candidates": cands, "measures": measures, "debates": debates,
 }, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
+print(f"{len(measures)} mesures, {len(analysed)} candidats comparés, relevé du {max(s['verifie_le'] for s in suivi)}")
+for w in WARNINGS:
+    print("ATTENTION :", w)
 print("themes", dict(theme_counter))
 for d in debates:
     c = collections.Counter(measures[i]["c"] for i in d["ids"])

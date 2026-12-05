@@ -8,10 +8,23 @@ Chaque push sur `main` republie le site sur Vercel (projet `programmes-president
 - `build/build.py` : regroupe les mesures en 13 thèmes communs et repère les 24 positions clés par mots-clés, puis produit `site/data.json`
 - `site/` : la page (`index.html`) et ses données (`data.json`)
 
-## Mettre à jour avec un nouveau relevé
+## Mise à jour automatique
 
-1. Télécharger les deux CSV depuis https://www.data.gouv.fr/datasets/programmes-presidentielle-2027-qui-a-publie-son-programme-quand-et-les-mesures-par-theme-swipe-your-president
-   et les enregistrer sous `data/mesures.csv` (mesures par thème) et `data/suivi.csv` (une ligne par candidat).
+Chaque lundi à 5 h UTC, le workflow « Mettre à jour les programmes » (`.github/workflows/update.yml`) :
+
+1. télécharge le dernier relevé publié sur data.gouv.fr (`build/fetch.py`) ;
+2. régénère `site/data.json` (`build/build.py`), qui refuse de publier des fichiers tronqués ou dont les colonnes ont changé ;
+3. s'il y a du nouveau, fait un commit sur `main` : Vercel redéploie seul, et le workflow relance GitHub Pages.
+
+Un nouveau code de thème est classé par mots-clés et un nouveau candidat analysé reçoit une couleur provisoire : les deux sont signalés en « ATTENTION » dans le résumé du workflow, pour compléter `CODE_MAP` ou `CAND` dans `build/build.py`. On peut lancer une mise à jour à la main depuis l'onglet Actions (« Run workflow ») ou avec `gh workflow run update.yml`.
+
+## Mettre à jour avec un nouveau relevé (à la main)
+
+1. Télécharger les derniers fichiers :
+
+   ```bash
+   python3 -I build/fetch.py data
+   ```
 2. Régénérer les données :
 
    ```bash
