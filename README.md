@@ -1,8 +1,8 @@
 # Comparateur des programmes — Présidentielle 2027
 
-Site en ligne : https://robuys.github.io/comparateur-presidentielle-2027/ (également publié sur https://claude.ai/artifact/DK31me14n3fZS2apRNme2r)
+Site en ligne : https://programmes-presidentielle-2027.vercel.app/ (aussi sur https://robuys.github.io/comparateur-presidentielle-2027/ et https://claude.ai/artifact/DK31me14n3fZS2apRNme2r)
 
-Chaque push sur `main` qui modifie `site/` republie le site via GitHub Actions.
+Chaque push sur `main` republie le site sur Vercel (projet `programmes-presidentielle-2027`, dossier racine `site/`) et, s'il modifie `site/`, sur GitHub Pages via GitHub Actions.
 
 - `data/` : fichiers bruts de data.gouv.fr (Swipe Your President, relevé du 30 novembre 2026, Licence Ouverte 2.0)
 - `build/build.py` : regroupe les mesures en 13 thèmes communs et repère les 24 positions clés par mots-clés, puis produit `site/data.json`
