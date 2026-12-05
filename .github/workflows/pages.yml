@@ -11,21 +11,39 @@ permissions:
   pages: write
   id-token: write
 
+# Ne pas interrompre une publication en cours : la suivante attend son tour.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+
+      # Un nom propre à chaque tentative : en relançant l'exécution, le paquet de la
+      # tentative précédente existe encore et deploy-pages refuse d'en trouver deux.
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: deployment
+          name: github-pages-${{ github.run_attempt }}
+
+      # GitHub Pages renvoie parfois « Deployment failed, try again later » :
+      # on réessaie une fois, une minute plus tard, avant d'abandonner.
+      - id: deploy1
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 60
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
