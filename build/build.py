@@ -100,7 +100,6 @@ DEBATES = [
 CAND = {
     "jean-luc-melenchon": ("Mélenchon", "#c8102e"),
     "marine-tondelier": ("Tondelier", "#2e9d4b"),
-    "clara-egger": ("Egger", "#8e5bd3"),
     "dominique-de-villepin": ("Villepin", "#0f7c8c"),
     "gabriel-attal": ("Attal", "#f2a900"),
     "edouard-philippe": ("Philippe", "#1d9bd7"),
@@ -108,6 +107,10 @@ CAND = {
     "bruno-retailleau": ("Retailleau", "#1e3f9e"),
     "juan-branco": ("Branco", "#6b4f3a"),
 }
+
+# Candidates left out of the comparison (still listed in the publication tracker).
+EXCLUDED = {"clara-egger"}
+mes = [m for m in mes if m["identifiant_candidat"] not in EXCLUDED]
 
 theme_counter = collections.Counter()
 measures = []
@@ -152,6 +155,7 @@ for s in suivi:
         "analysis": s["analyse_swipe_your_president"], "page": s["page_candidat"],
         "checked": s["verifie_le"], "analysed": cid in progs,
         "state": progs[cid]["etat_programme"] if cid in progs else "",
+        "excluded": cid in EXCLUDED,
     })
 
 json.dump({

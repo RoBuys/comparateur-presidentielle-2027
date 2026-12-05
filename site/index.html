@@ -159,7 +159,7 @@ table.pos,.pos tbody{display:block;min-width:0}
 <header class="band top">
 <div class="wrap">
 <h1>Présidentielle 2027 : les programmes face à face</h1>
-<p class="lede">Neuf programmes analysés mesure par mesure, rangés dans treize thèmes communs. Comparez qui propose quoi, où chacun met le poids, et comment les candidats se positionnent sur les grandes questions.</p>
+<p class="lede">Huit programmes analysés mesure par mesure, rangés dans treize thèmes communs. Comparez qui propose quoi, où chacun met le poids, et comment les candidats se positionnent sur les grandes questions.</p>
 <div class="stats" id="stats"></div>
 <div class="bar">
 <nav aria-label="Vues"><a href="#themes">Par thème</a><a href="#positions">Positions clés</a><a href="#candidats">Candidats</a></nav>
@@ -169,7 +169,7 @@ table.pos,.pos tbody{display:block;min-width:0}
 </header>
 <div class="band chips wrap" id="chips" aria-label="Candidats affichés"></div>
 <main class="band wrap">
-<p id="load">Chargement des 1 771 mesures…</p>
+<p id="load">Chargement des mesures…</p>
 <section id="v-themes" hidden>
 <div class="head"><div><h2 id="mxTitle">Qui parle de quoi</h2><p>Chaque disque montre le poids d'un thème dans un programme. Cliquez sur une ligne pour comparer les mesures côte à côte.</p></div>
 <div class="seg" role="group" aria-label="Mesure"><button id="mN" aria-pressed="true">Nombre de mesures</button><button id="mP" aria-pressed="false">Part du programme</button></div></div>
@@ -199,7 +199,7 @@ table.pos,.pos tbody{display:block;min-width:0}
 </main>
 <footer class="band"><div class="wrap">
 <p>Données : « Programmes présidentielle 2027 », Swipe Your President, relevé du 30 novembre 2026, publié sur <a href="https://www.data.gouv.fr/datasets/programmes-presidentielle-2027-qui-a-publie-son-programme-quand-et-les-mesures-par-theme-swipe-your-president">data.gouv.fr</a> sous Licence Ouverte 2.0. Chaque mesure renvoie au chapitre du programme d'où elle vient.</p>
-<p>Le regroupement en treize thèmes communs et le repérage des positions clés par mots-clés ont été faits pour ce comparateur : ils peuvent comporter des erreurs de classement. Les candidats sont classés par ordre alphabétique.</p>
+<p>Le regroupement en treize thèmes communs et le repérage des positions clés par mots-clés ont été faits pour ce comparateur : ils peuvent comporter des erreurs de classement. Les candidats sont classés par ordre alphabétique. Le programme de Clara Egger, analysé dans les données, n'est pas inclus dans cette comparaison.</p>
 </div></footer>
 <dialog id="dlg"><div class="dh"><div><h3 id="dT"></h3><p id="dS"></p></div><button class="x" id="dX" aria-label="Fermer">×</button></div><div class="db" id="dB"></div></dialog>
 <script>
@@ -294,7 +294,7 @@ function renderCandidates(){
   $('#tl').innerHTML=h;
   const grp=[['programme','Programme publié'],['premieres-propositions','Premières propositions'],['aucun','Pas encore de programme']];
   $('#status').innerHTML=grp.map(([s,l])=>{const cs=D.candidates.filter(c=>c.status===s);
-    return `<div><h3>${l} (${cs.length})</h3><ul>${cs.map(c=>`<li><b>${esc(c.name)}</b>, ${esc(c.party)}${c.cand==='pressentie'?' (candidature pressentie)':''}<small>${c.title?(url(c.url)?`<a href="${url(c.url)}">${esc(c.title)}</a>`:esc(c.title)):(c.announced?'Publication annoncée : '+fdate(c.announced):'Aucune date annoncée')}${c.date?', '+fdate(c.date):''}${c.analysed?'':c.title?' (pas encore analysé)':''}</small></li>`).join('')}</ul></div>`}).join('');
+    return `<div><h3>${l} (${cs.length})</h3><ul>${cs.map(c=>`<li><b>${esc(c.name)}</b>, ${esc(c.party)}${c.cand==='pressentie'?' (candidature pressentie)':''}<small>${c.title?(url(c.url)?`<a href="${url(c.url)}">${esc(c.title)}</a>`:esc(c.title)):(c.announced?'Publication annoncée : '+fdate(c.announced):'Aucune date annoncée')}${c.date?', '+fdate(c.date):''}${c.excluded?' (non inclus dans la comparaison)':c.analysed?'':c.title?' (pas encore analysé)':''}</small></li>`).join('')}</ul></div>`}).join('');
 }
 function renderSearch(q){
   const nq=norm(q.trim());const hits=D.measures.filter(m=>sel.has(m.c)&&(m._n||(m._n=norm(m.m+' \u0001 '+m.d))).includes(nq));
