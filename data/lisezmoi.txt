@@ -1,5 +1,5 @@
 PROGRAMMES DES CANDIDATS À LA PRÉSIDENTIELLE 2027 — SWIPE YOUR PRESIDENT
-Relevé du 30 novembre 2026, fichiers produits le 7 décembre 2026.
+Relevé du 10 décembre 2026, fichiers produits le 11 décembre 2026.
 Site : https://swipeyourpresident.com/programmes
 
 Fichiers CSV en UTF-8, séparateur virgule. Un champ vide = sans objet ou inconnu.
@@ -33,5 +33,5 @@ Fichiers CSV en UTF-8, séparateur virgule. Un champ vide = sans objet ou inconn
    page_analyse         : le thème sur la page d'analyse, avec la phrase exacte du programme
 
 CITER
-Swipe Your President, Test présidentielle 2027, « Programmes présidentielle 2027 : suivi des programmes des candidats », données au 30 novembre 2026, https://swipeyourpresident.com/programmes
+Swipe Your President, Test présidentielle 2027, « Programmes présidentielle 2027 : suivi des programmes des candidats », données au 10 décembre 2026, https://swipeyourpresident.com/programmes
 Licence Ouverte / Open Licence version 2.0.
