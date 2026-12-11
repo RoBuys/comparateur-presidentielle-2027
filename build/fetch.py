@@ -36,4 +36,6 @@ for name, url in found.items():
         sys.exit(f"{name} : en-tête inattendu, mise à jour abandonnée")
     open(f"{out}/{name}", "wb").write(data)
     print(f"{name}: {len(data)} octets")
+# Date of the release, shown on the site ("relevé publié le …").
+json.dump({"last_modified": meta.get("last_modified", "")}, open(f"{out}/source.json", "w"))
 print("Jeu de données modifié le", meta.get("last_modified", "?"))

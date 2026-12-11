@@ -59,6 +59,11 @@ CODE_MAP = {
     "europe-international": ["international"],
     "medias-culture": ["numerique"], "culture": ["numerique"], "intelligence-artificielle": ["numerique"],
     "ia-numerique": ["numerique"], "sciences-numerique-culture": ["numerique", "education"],
+    # Marine Le Pen (relevé du 7 décembre 2026)
+    "impots-budget": ["economie"], "banques": ["economie"],
+    "entreprises-travail": ["travail", "economie"],
+    "jeunes-familles": ["famille", "sante", "education"],
+    "institutions-communes": ["institutions", "logement"],
 }
 
 WARNINGS = []
@@ -116,7 +121,15 @@ CAND = {
     "david-lisnard": ("Lisnard", "#e86f2c"),
     "bruno-retailleau": ("Retailleau", "#1e3f9e"),
     "juan-branco": ("Branco", "#6b4f3a"),
+    "marine-le-pen": ("Le Pen", "#4b5d8a"),
 }
+
+# Date of the release on data.gouv.fr (written by fetch.py); otherwise the latest check date.
+try:
+    ASOF = json.load(open(f"{src}/source.json"))["last_modified"][:10]
+except (OSError, ValueError, KeyError):
+    ASOF = ""
+ASOF = ASOF or max(s["verifie_le"] for s in suivi if s["verifie_le"])
 
 # Colours for candidates whose programme gets analysed later on.
 SPARE = ["#8e5bd3", "#b8336a", "#4a7c59", "#7a6c5d", "#c49a00", "#3d5a80", "#d1495b", "#2a9d8f"]
@@ -192,11 +205,11 @@ for s in suivi:
 json.dump({
     "themes": [{"id": t[0], "label": t[1]} for t in THEMES],
     "order": analysed,
-    "asof": max(s["verifie_le"] for s in suivi if s["verifie_le"]),
+    "asof": ASOF,
     "candidates": cands, "measures": measures, "debates": debates,
 }, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
-print(f"{len(measures)} mesures, {len(analysed)} candidats comparés, relevé du {max(s['verifie_le'] for s in suivi)}")
+print(f"{len(measures)} mesures, {len(analysed)} candidats comparés, relevé du {ASOF}")
 for w in WARNINGS:
     print("ATTENTION :", w)
 print("themes", dict(theme_counter))
