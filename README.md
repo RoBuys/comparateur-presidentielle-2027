@@ -10,7 +10,7 @@ Chaque push sur `main` republie le site sur Vercel (projet `programmes-president
 
 ## Mise à jour automatique
 
-Chaque lundi à 5 h UTC, le workflow « Mettre à jour les programmes » (`.github/workflows/update.yml`) :
+Chaque jour à 5 h UTC, le workflow « Mettre à jour les programmes » (`.github/workflows/update.yml`) :
 
 1. télécharge le dernier relevé publié sur data.gouv.fr (`build/fetch.py`) ;
 2. régénère `site/data.json` (`build/build.py`), qui refuse de publier des fichiers tronqués ou dont les colonnes ont changé ;

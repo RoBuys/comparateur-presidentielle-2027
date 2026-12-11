@@ -1,11 +1,11 @@
 name: Mettre à jour les programmes
 
-# Chaque lundi à 6 h (heure de Paris en hiver) : télécharge le dernier relevé
+# Chaque jour à 6 h (heure de Paris en hiver) : télécharge le dernier relevé
 # publié sur data.gouv.fr, régénère site/data.json et, s'il a changé, fait un
 # commit sur main. Vercel redéploie le site à chaque commit sur main.
 on:
   schedule:
-    - cron: "0 5 * * 1"
+    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -48,7 +48,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if ! git diff --quiet -- data site; then
             git add data site
-            git commit -m "Mise à jour hebdomadaire des programmes ($(date -u +%Y-%m-%d))"
+            git commit -m "Mise à jour quotidienne des programmes ($(date -u +%Y-%m-%d))"
           elif [ "$FORCE" = "true" ]; then
             git commit --allow-empty -m "Redéploiement forcé ($(date -u +%Y-%m-%d))"
           else
