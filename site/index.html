@@ -330,7 +330,7 @@ function render(){
   else renderSearch($('#q').value);
 }
 function route(){const h=location.hash.slice(1);$('#q').value='';show(['themes','positions','candidats'].includes(h)?h:'themes')}
-function saveSel(){store.set('sel',[...sel])}
+function saveSel(){store.set('sel',[...sel]);store.set('seen',order)}
 
 async function boot(){
   const r=await fetch('data.json');let txt;
@@ -341,7 +341,10 @@ async function boot(){
   order=D.order.slice();
   for(const id of order){counts[id]={};for(const t of D.themes)counts[id][t.id]=0;totals[id]=0}
   for(const m of D.measures){counts[m.c][m.t]++;totals[m.c]++}
-  const saved=store.get('sel',null);sel=new Set((saved||order).filter(id=>order.includes(id)));if(!sel.size)sel=new Set(order);
+  // Saved selection, plus any candidate added since it was saved. Selections saved
+  // before 'seen' existed count every candidate they leave out as new.
+  const saved=store.get('sel',null),seen=store.get('seen',saved||[]);
+  sel=new Set((saved||order).filter(id=>order.includes(id)).concat(order.filter(id=>!seen.includes(id))));if(!sel.size)sel=new Set(order);
   if(!D.themes.some(t=>t.id===theme))theme='economie';
   $('#load').remove();renderStats();route();
 }
