@@ -135,7 +135,17 @@ ASOF = ASOF or max(s["verifie_le"] for s in suivi if s["verifie_le"])
 SPARE = ["#8e5bd3", "#b8336a", "#4a7c59", "#7a6c5d", "#c49a00", "#3d5a80", "#d1495b", "#2a9d8f"]
 
 # Candidates left out of the comparison (still listed in the publication tracker).
-EXCLUDED = {"clara-egger"}
+# id -> reason shown in the publication tracker.
+EXCLUDED = {
+    "clara-egger": "non incluse dans la comparaison",
+    "juan-branco": "non inclus dans la comparaison",
+    "marine-tondelier": "désistée, non incluse dans la comparaison",
+}
+
+# Display order of the compared candidates; any other analysed candidate follows,
+# in the order the data lists them.
+ORDER = ["marine-le-pen", "jean-luc-melenchon", "david-lisnard", "edouard-philippe",
+         "bruno-retailleau", "dominique-de-villepin", "gabriel-attal"]
 
 # Guard against a changed or truncated file before anything is published.
 NEED_M = {"identifiant_candidat", "candidat", "etat_programme", "version_du", "code_theme", "theme",
@@ -150,6 +160,7 @@ if len(mes) < 500 or len(suivi) < 10:
 known = {s["identifiant_candidat"] for s in suivi}
 mes = [m for m in mes if m["identifiant_candidat"] not in EXCLUDED and m["identifiant_candidat"] in known]
 analysed = list(dict.fromkeys(m["identifiant_candidat"] for m in mes))
+analysed = [c for c in ORDER if c in analysed] + [c for c in analysed if c not in ORDER]
 for cid in analysed:
     if cid not in CAND:
         name = next(s["candidat"] for s in suivi if s["identifiant_candidat"] == cid)
@@ -199,7 +210,7 @@ for s in suivi:
         "analysis": s["analyse_swipe_your_president"], "page": s["page_candidat"],
         "checked": s["verifie_le"], "analysed": cid in progs,
         "state": progs[cid]["etat_programme"] if cid in progs else "",
-        "excluded": cid in EXCLUDED,
+        "excluded": EXCLUDED.get(cid, ""),
     })
 
 json.dump({

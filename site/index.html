@@ -209,7 +209,7 @@ if (/\.vercel\.app$/.test(location.hostname)) {
 </main>
 <footer class="band"><div class="wrap">
 <p>Données : « Programmes présidentielle 2027 », Swipe Your President, relevé publié le <span id="asof">11 déc. 2026</span> sur <a href="https://www.data.gouv.fr/datasets/programmes-presidentielle-2027-qui-a-publie-son-programme-quand-et-les-mesures-par-theme-swipe-your-president">data.gouv.fr</a> sous Licence Ouverte 2.0 et repris ici chaque jour. Chaque mesure renvoie au chapitre du programme d'où elle vient.</p>
-<p>Le regroupement en treize thèmes communs et le repérage des positions clés par mots-clés ont été faits pour ce comparateur : ils peuvent comporter des erreurs de classement. Les candidats sont classés par ordre alphabétique. Le programme de Clara Egger, analysé dans les données, n'est pas inclus dans cette comparaison.</p>
+<p>Le regroupement en treize thèmes communs et le repérage des positions clés par mots-clés ont été faits pour ce comparateur : ils peuvent comporter des erreurs de classement. <span id="excl"></span></p>
 </div></footer>
 <dialog id="dlg"><div class="dh"><div><h3 id="dT"></h3><p id="dS"></p></div><button class="x" id="dX" aria-label="Fermer">×</button></div><div class="db" id="dB"></div></dialog>
 <script>
@@ -240,6 +240,8 @@ function renderChips(){
 function renderStats(){
   const W=['Aucun','Un','Deux','Trois','Quatre','Cinq','Six','Sept','Huit','Neuf','Dix','Onze','Douze','Treize','Quatorze','Quinze'];
   $('#nprog').textContent=W[order.length]||order.length;if(D.asof)$('#asof').textContent=fdate(D.asof);
+  const ex=D.candidates.filter(c=>c.excluded).map(c=>c.name+((m=>m?` (${m[1]})`:'')(c.excluded.match(/^(désisté\w*)/))));
+  $('#excl').textContent=ex.length?`Ne ${ex.length>1?'sont':'est'} pas inclus dans cette comparaison : ${ex.length>1?ex.slice(0,-1).join(', ')+' et '+ex.at(-1):ex[0]}.`:'';
   const k=s=>D.candidates.filter(c=>c.status===s).length;
   const st=[[D.candidates.length,'candidats suivis'],[k('programme'),'programmes publiés'],[k('premieres-propositions'),'premières propositions'],[k('aucun'),'sans programme'],[D.measures.length.toLocaleString('fr-FR'),'mesures analysées']];
   $('#stats').innerHTML=st.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
@@ -307,7 +309,7 @@ function renderCandidates(){
   $('#tl').innerHTML=h;
   const grp=[['programme','Programme publié'],['premieres-propositions','Premières propositions'],['aucun','Pas encore de programme']];
   $('#status').innerHTML=grp.map(([s,l])=>{const cs=D.candidates.filter(c=>c.status===s);
-    return `<div><h3>${l} (${cs.length})</h3><ul>${cs.map(c=>`<li><b>${esc(c.name)}</b>, ${esc(c.party)}${c.cand==='pressentie'?' (candidature pressentie)':''}<small>${c.title?(url(c.url)?`<a href="${url(c.url)}">${esc(c.title)}</a>`:esc(c.title)):(c.announced?'Publication annoncée : '+fdate(c.announced):'Aucune date annoncée')}${c.date?', '+fdate(c.date):''}${c.excluded?' (non inclus dans la comparaison)':c.analysed?'':c.title?' (pas encore analysé)':''}</small></li>`).join('')}</ul></div>`}).join('');
+    return `<div><h3>${l} (${cs.length})</h3><ul>${cs.map(c=>`<li><b>${esc(c.name)}</b>, ${esc(c.party)}${c.cand==='pressentie'?' (candidature pressentie)':''}<small>${c.title?(url(c.url)?`<a href="${url(c.url)}">${esc(c.title)}</a>`:esc(c.title)):(c.announced?'Publication annoncée : '+fdate(c.announced):'Aucune date annoncée')}${c.date?', '+fdate(c.date):''}${c.excluded?' ('+esc(c.excluded)+')':c.analysed?'':c.title?' (pas encore analysé)':''}</small></li>`).join('')}</ul></div>`}).join('');
 }
 function renderSearch(q){
   const nq=norm(q.trim());const hits=D.measures.filter(m=>sel.has(m.c)&&(m._n||(m._n=norm(m.m+' \u0001 '+m.d))).includes(nq));
@@ -336,7 +338,7 @@ async function boot(){
     txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer())}else txt=await r.text();
   D=JSON.parse(txt);
   for(const c of D.candidates)C[c.id]=c;
-  order=D.order.slice().sort((a,b)=>C[a].short.localeCompare(C[b].short,'fr'));
+  order=D.order.slice();
   for(const id of order){counts[id]={};for(const t of D.themes)counts[id][t.id]=0;totals[id]=0}
   for(const m of D.measures){counts[m.c][m.t]++;totals[m.c]++}
   const saved=store.get('sel',null);sel=new Set((saved||order).filter(id=>order.includes(id)));if(!sel.size)sel=new Set(order);
